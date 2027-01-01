@@ -46,21 +46,21 @@ test('compression tip is not a fork, movement and archiving follow the owner', a
   const m = setup()
   const r = m.projects[0].rows[0]
   r._lineage_root_id = 'parent'
-  r._lineage_ids = ['parent', 'venue']
+  r._lineage_ids = ['parent', 'sales']
   m.projects[0].rows.push(row('fork', 'New direction', 'p_field', 40, { parent_session_id: 'parent' }))
   const before = await load()
   assert.deepEqual(
     rows(before)
       .filter((s) => ['parent', 'fork'].includes(s.root))
       .map((s) => s.id),
-    ['venue', 'fork'],
+    ['sales', 'fork'],
   )
   m.projects[1].rows.push(m.projects[0].rows.shift())
   r.project_id = 'p_studio'
-  assert((await load()).cards.find((c) => c.label === 'Studio launch').rows.some((x) => x.id === 'venue'))
+  assert((await load()).cards.find((c) => c.label === 'Studio launch').rows.some((x) => x.id === 'sales'))
   m.projects[1].rows.pop()
   assert.equal(
-    rows(await load()).some((x) => x.id === 'venue'),
+    rows(await load()).some((x) => x.id === 'sales'),
     false,
   )
 })
@@ -78,7 +78,7 @@ test('reject hidden or foreign sources, ambiguous lineages, mismatched project a
     const m = setup()
     Object.assign(m.projects[0].rows[0], invalid)
     const data = await load()
-    assert(!rows(data).some((r) => r.id === 'venue'))
+    assert(!rows(data).some((r) => r.id === 'sales'))
     assert(rows(data).some((r) => r.id === 'proof'))
   }
 })
@@ -119,7 +119,7 @@ test('overlay ignores unknown and duplicate IDs; separate read state, one waitin
     marks = await readMarkers(owner, () => true, allow)
   assert(!states.has('leaked'))
   const list = summary(data, states, {}, marks)
-  const a = list.find((c) => c.label === 'Field Summit')
+  const a = list.find((c) => c.label === 'Annual budget')
   assert.equal(a.rows[0].state, 'waiting')
   assert.equal(a.rows[1].state, 'working')
   assert.equal(a.rows[2].unread, true)

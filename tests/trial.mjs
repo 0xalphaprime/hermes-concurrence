@@ -37,7 +37,7 @@ for (const [i, b] of buttons.entries()) {
   for (const article of snap.querySelectorAll('article')) {
     const top = article.querySelector('.cc-top')
     if (!top) continue
-    const open = article.querySelector('strong').textContent === 'Field Summit' || i > 0
+    const open = article.querySelector('strong').textContent === 'Annual budget' || i > 0
     const details = document.createElement('details')
     details.open = open
     const label = document.createElement('summary')

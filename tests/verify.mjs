@@ -33,7 +33,7 @@ try {
       }
       await page.goto(url)
       if (js) {
-        await btn('Open Choose the venue').waitFor()
+        await btn('Open Sales hiring plan').waitFor()
         const load = Math.round(await now())
         const agent = page.getByRole('combobox', { name: 'Switch agent' })
         assert.equal(await agent.inputValue(), 'default')
@@ -49,26 +49,26 @@ try {
           btn(name).evaluate((el, sel) => getComputedStyle(el.closest(sel)).borderColor, selector)
         await btn('Working 2').waitFor()
         await btn('Unread 2').waitFor()
-        assert.equal(await frame('Pin Field Summit'), workColor)
-        assert.equal(await frame('Open Compare catering estimates', '.cc-row'), workColor)
-        assert.equal(await frame('Open Choose the venue', '.cc-row'), 'rgb(243, 154, 182)')
-        assert.equal(await frame('Open Speaker availability', '.cc-row'), 'rgb(0, 242, 242)')
+        assert.equal(await frame('Pin Annual budget'), workColor)
+        assert.equal(await frame('Open Software renewals', '.cc-row'), workColor)
+        assert.equal(await frame('Open Sales hiring plan', '.cc-row'), 'rgb(243, 154, 182)')
+        assert.equal(await frame('Open Payroll budget', '.cc-row'), 'rgb(0, 242, 242)')
         assert.equal(await frame('Expand Studio launch'), workColor)
-        assert.notEqual(await frame('Open Book a meeting room'), workColor)
+        assert.notEqual(await frame('Open Check the proposed rent increase'), workColor)
         await btn('Needs You 1').click()
-        await btn('Open Choose the venue').focus()
+        await btn('Open Sales hiring plan').focus()
         let start = await now()
         await page.keyboard.press('Enter')
-        await btn('River Room').waitFor()
+        await btn('January').waitFor()
         const open = Math.round((await now()) - start)
-        await btn('River Room').click()
+        await btn('January').click()
         start = await now()
         await btn('Needs You 0').waitFor()
         const settle = Math.round((await now()) - start)
         const cyan = 'rgb(0, 242, 242)'
         assert.equal(await btn('Unread 2').evaluate(e => getComputedStyle(e).color), cyan)
         await btn('All 6').click()
-        assert.equal(await frame('Expand Field Summit'), workColor)
+        assert.equal(await frame('Expand Annual budget'), workColor)
         await btn('Expand Studio launch').click()
         await btn('Open Organize product photos').click()
         await btn('Finish example').click()
@@ -84,16 +84,16 @@ try {
           getComputedStyle(e.querySelector('.cc-s2')).color,
         ])
         assert.deepEqual(await colors('Review the launch copy'), Array(4).fill(cyan))
-        assert.deepEqual(await colors('Speaker availability'), [workColor, cyan, cyan, cyan])
-        await btn('Open Speaker availability').click()
+        assert.deepEqual(await colors('Payroll budget'), [workColor, cyan, cyan, cyan])
+        await btn('Open Payroll budget').click()
         await btn('Unread 1').waitFor()
         await btn('Open Review the launch copy').waitFor()
         await btn('All 6').click()
-        await btn('Expand Field Summit').click()
-        await btn('Continue Field Summit').click()
-        const activePick = page.getByRole('checkbox', { name: 'Compare catering estimates' })
+        await btn('Expand Annual budget').click()
+        await btn('Continue Annual budget').click()
+        const activePick = page.getByRole('checkbox', { name: 'Software renewals' })
         assert.equal(await activePick.evaluate((e) => getComputedStyle(e.closest('label')).outlineColor), workColor)
-        for (const name of ['Choose the venue', 'Speaker availability'])
+        for (const name of ['Sales hiring plan', 'Payroll budget'])
           await page.getByRole('checkbox', { name }).check()
         await check()
         await btn('Continue with 2 chats').click()
@@ -103,8 +103,8 @@ try {
           document.querySelector('textarea')?.value.includes('session_search'),
         )
         assert.deepEqual((await draft.inputValue()).match(/@session:\S+/g), [
-          '@session:default/venue',
-          '@session:default/speaker',
+          '@session:default/sales',
+          '@session:default/payroll',
         ])
         await draft.press('End')
         await draft.press('Control+End')
@@ -133,8 +133,8 @@ try {
         await check()
         if (width === 320 && process.env.SHOTS)
           await page.screenshot({ path: process.env.SHOTS + '/narrow.png' })
-        assert.equal(await btn('New chat with context for Field Summit').count(), 0)
-        await btn('Continue Field Summit').click()
+        assert.equal(await btn('New chat with context for Annual budget').count(), 0)
+        await btn('Continue Annual budget').click()
         await btn('Select All').click()
         await check()
         await btn('Continue with 3 chats').click()
@@ -144,8 +144,8 @@ try {
         const handoff = await draft.inputValue()
         assert.deepEqual(handoff.match(/@session:\S+/g).sort(), [
           '@session:default/costs',
-          '@session:default/speaker',
-          '@session:default/venue',
+          '@session:default/payroll',
+          '@session:default/sales',
         ])
         assert.equal(await btn('Send').count(), 0)
         await check()
@@ -158,15 +158,15 @@ try {
         const projectBox = await projects.boundingBox(),
           chatBox = await chats.boundingBox()
         assert(projectBox.y + projectBox.height <= chatBox.y + 1)
-        const sample = 'Book a meeting room'
+        const sample = 'Check the proposed rent increase'
         await btn('Manage ' + sample).click()
         await page.getByRole('combobox', { name: 'Move to' }).selectOption({ label: '+ New project…' })
-        await page.getByRole('textbox', { name: 'Project name' }).fill('Travel plans')
+        await page.getByRole('textbox', { name: 'Project name' }).fill('Lease renewal')
         await check()
         if (width === 390 && process.env.SHOTS)
           await page.locator('aside').screenshot({path: process.env.SHOTS + '/new-move.png'})
         await btn('Create & move').click()
-        await page.getByText('Created Travel plans and moved the chat.', {exact:true}).waitFor()
+        await page.getByText('Created Lease renewal and moved the chat.', {exact:true}).waitFor()
         await projects.getByRole('button', { name: 'Manage ' + sample }).waitFor()
         assert.equal(await chats.getByRole('button',{name:'Manage ' + sample}).count(),0)
         await btn('Reset').click()
@@ -178,7 +178,7 @@ try {
         if (width === 390 && process.env.SHOTS)
           await page.screenshot({ path: process.env.SHOTS + '/move.png' })
         await btn('Move session').click()
-        await page.getByText('Moved to Field Summit.', { exact: true }).waitFor()
+        await page.getByText('Moved to Annual budget.', { exact: true }).waitFor()
         await btn('Dismiss').click()
         if (await btn('Show all 4 chats').count()) await btn('Show all 4 chats').click()
         const managed = projects.getByRole('button', { name: 'Manage ' + sample })
@@ -191,7 +191,7 @@ try {
         await btn('Confirm archive').click()
         await page.getByText(/Archived\. Restore/).waitFor()
         assert.equal(await btn('Open ' + sample).count(), 0)
-        await page.getByRole('searchbox').fill('meeting room')
+        await page.getByRole('searchbox').fill('rent increase')
         await page.getByText('No matches.').waitFor()
         await btn('Clear search').click()
         await btn('Collapse Projects').click()
@@ -229,10 +229,10 @@ try {
         assert(!(await btn('Reset').isVisible()))
         await check()
         const text = [
-          'Field Summit',
-          'Choose the venue',
-          'Speaker availability',
-          'Compare catering estimates',
+          'Annual budget',
+          'Sales hiring plan',
+          'Payroll budget',
+          'Software renewals',
           'No matches',
           'Spring conference',
         ]
@@ -242,7 +242,7 @@ try {
           assert.equal(await view.count(), 1)
           assert((await view.innerText()).includes(expected))
           await check()
-          if (i === 1) assert(!(await view.innerText()).includes('Speaker availability'))
+          if (i === 1) assert(!(await view.innerText()).includes('Payroll budget'))
           if (i === 0) {
             await view.getByText('Spring conference', { exact: true }).click()
             assert((await view.innerText()).includes('Floor plan'))

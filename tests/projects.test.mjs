@@ -39,7 +39,7 @@ test('new project creates one native empty project, reveals it, leaves focus and
   )
   assert(!m.calls.some(([k]) => ['session.mutate', 'open', 'new', 'insert'].includes(k)))
   assert.match(m.txt(), /No chats yet/)
-  m.click('Manage Book a meeting room')
+  m.click('Manage Check the proposed rent increase')
   assert(m.ui.getByRole('option', { name: newName }))
 })
 test('project creation remains accessible with zero chats, or filters hiding every project', async (t) => {
@@ -62,7 +62,7 @@ test('empty or reserved name, Escape, duplicate active or archived never write',
   begin(m, 'Home')
   assert(m.find('Create project').disabled)
   m.click('Cancel')
-  begin(m, ' FIELD  SUMMIT ')
+  begin(m, ' ANNUAL  BUDGET ')
   m.click('Create project')
   await waitFor(() => assert.match(m.txt(), /already exists/))
   m.click('Cancel')

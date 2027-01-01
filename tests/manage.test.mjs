@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mount, ready, waitFor, fireEvent, act } from './mount.mjs'
 import { project, deferred } from './sdk.mjs'
-const chat = 'Book a meeting room'
+const chat = 'Check the proposed rent increase'
 const mutations = (m) => m.calls.filter(([k]) => k === 'session.mutate').map((x) => x[1])
 const pane = async (t, f) => {
   const m = await ready(mount(t, f))
@@ -41,7 +41,7 @@ for (const title of [chat, 'Review the launch copy'])
   })
 test('duplicate destination and cancel leave chat alone', async t => {
   const m = await pane(t)
-  newDestination(m, 'Field Summit')
+  newDestination(m, 'Annual budget')
   m.click('Create & move')
   await waitFor(() => assert.match(m.txt(), /already exists/))
   m.click('Back')
@@ -63,7 +63,7 @@ test('section boundary survives newer, pinned and held items, search and folding
     m.projects.at(-1).rows[0].last_active = Date.now() / 1000 + 100
   })
   m.click('Pin ' + chat)
-  m.click('Hold Field Summit')
+  m.click('Hold Annual budget')
   const groups = () =>
     [...m.ui.container.querySelectorAll('.cc-group')].map((g) => g.getAttribute('aria-label'))
   assert.deepEqual(groups(), ['Projects', 'Chats'])
@@ -121,7 +121,7 @@ test('one session goes Chats → empty project → second project → Chats, ret
 
 test('archive is confirmed, not delete, survives remount, leaves neighbor intact', async (t) => {
   const m = await pane(t)
-  const name = 'Speaker availability'
+  const name = 'Payroll budget'
   m.click('Manage ' + name)
   m.click('Archive session')
   m.click('Cancel')
@@ -136,20 +136,20 @@ test('archive is confirmed, not delete, survives remount, leaves neighbor intact
   )
   assert.deepEqual(
     m.archived.map((s) => s.id),
-    ['speaker'],
+    ['payroll'],
   )
   assert(!m.find('Open ' + name))
   act(() => m.visible.set(false))
   act(() => m.visible.set(true))
   await ready(m)
-  await waitFor(() => assert(m.find('Open Choose the venue')))
+  await waitFor(() => assert(m.find('Open Sales hiring plan')))
   assert(!m.txt().includes(name))
-  assert(m.find('Open Compare catering estimates'))
+  assert(m.find('Open Software renewals'))
 })
 
 test('busy and waiting are protected; stale destination and new activity stop a commit', async (t) => {
   const m = await pane(t)
-  for (const title of ['Choose the venue', 'Compare catering estimates']) {
+  for (const title of ['Sales hiring plan', 'Software renewals']) {
     m.click('Manage ' + title)
     assert(!m.find('Archive session') || m.find('Archive session').disabled)
     m.click('Cancel')
@@ -242,7 +242,7 @@ test('up/down adjust local order inside a project or Chats, survive a reopen, an
   const single = '.cc-chats-list'
   const a = names(group),
     b = names(single)
-  m.click('Manage Speaker availability')
+  m.click('Manage Payroll budget')
   m.click('Move up')
   assert.deepEqual(names(group), [a[0], a[2], a[1]])
   m.click('Manage ' + chat)

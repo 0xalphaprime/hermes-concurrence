@@ -37,7 +37,7 @@ const { setup, host } = await import('./sdk.mjs'),
   { default: plugin } = await import('../desktop/plugin.js')
 export { fireEvent, waitFor, act, host }
 export const ready = async (m) => {
-  await waitFor(() => assert(m.find('Expand Field Summit') || m.find('Collapse Field Summit')))
+  await waitFor(() => assert(m.find('Expand Annual budget') || m.find('Collapse Annual budget')))
   return m
 }
 export function mount(t, alter = () => {}) {

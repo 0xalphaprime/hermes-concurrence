@@ -4,9 +4,9 @@ import { mount, ready, act, waitFor, fireEvent, host } from './mount.mjs'
 import { deferred } from './sdk.mjs'
 async function pick(t) {
   const m = await ready(mount(t))
-  if (m.find('Expand Field Summit')) m.click('Expand Field Summit')
-  m.click('Continue Field Summit')
-  for (const name of ['Choose the venue', 'Speaker availability'])
+  if (m.find('Expand Annual budget')) m.click('Expand Annual budget')
+  m.click('Continue Annual budget')
+  for (const name of ['Sales hiring plan', 'Payroll budget'])
     fireEvent.click(m.ui.getByRole('checkbox', { name }))
   return m
 }
@@ -26,7 +26,7 @@ test('project-bound editable prefix, no extras, send or subsequent move', async 
   assert.equal(entry[1], m.state.focusedStoredSessionId.get())
   assert.equal(m.created.get(entry[1]).project_id, 'p_field')
   assert.equal(entry[3].mode, 'prefix')
-  assert.deepEqual(m.draft.match(/@session:\S+/g), ['@session:default/venue', '@session:default/speaker'])
+  assert.deepEqual(m.draft.match(/@session:\S+/g), ['@session:default/sales', '@session:default/payroll'])
   assert.match(m.draft, /session_search/)
   assert.doesNotMatch(m.draft, /coherence|chapter|costs|EXCLUDED/i)
   assert.equal(count(m, 'open'), 1)
@@ -201,7 +201,7 @@ for (const outcome of [
     if (outcome === 'late editor') {
       await waitFor(() => assert.equal(count(m, 'insert'), 1))
       assert(reads >= 2)
-      assert.deepEqual(m.draft.match(/@session:\S+/g), ['@session:default/venue', '@session:default/speaker'])
+      assert.deepEqual(m.draft.match(/@session:\S+/g), ['@session:default/sales', '@session:default/payroll'])
     } else {
       if (outcome !== 'pane hidden') await waitFor(() => assert.match(m.txt(), /Nothing was sent/))
       assert.equal(count(m, 'insert'), 0)

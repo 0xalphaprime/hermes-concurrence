@@ -11,15 +11,15 @@ plugin.register({ register: (d) => defs.push(d), storage: sim.storageApi, rest: 
 const pane = defs.find((d) => d.area === 'panes'),
   switcher = defs.find((d) => d.area === 'header')
 const sample = {
-  venue: [
-    'The River Room and the Loft are both available on Thursday. Which should we hold for the summit?',
-    'Choose a room below to clear the request in this offline trial.',
+  sales: [
+    'Sales wants two account executives at $160,000 each per year, including benefits. Should I model January or April start dates?',
+    'Choose a start date to model.',
   ],
-  speaker: [
-    'Both speakers confirmed Thursday. One requested a morning slot.',
+  payroll: [
+    'The annual payroll budget is $4.8 million. Existing commitments total $4.54 million, leaving $260,000 for new hires.',
     'Opening this conversation cleared its unread marker only.',
   ],
-  costs: ['Comparing the two estimates for 80 guests.', 'Finish this example to see Working clear.'],
+  costs: ['Checking software renewals against last year’s invoices.', 'Finish this example to see Working clear.'],
   proof: [
     'The headline and invitation are ready to read.',
     'The other chats keep their own read status.',
@@ -41,7 +41,7 @@ function Stage() {
     running = sim.waits.get(dest)
   const act = (text) => {
     sim.waits.delete(dest)
-    if (dest === 'venue') choose(text)
+    if (dest === 'sales') choose(text)
     else finish([...finished, dest])
     sim.emit('message.complete')
   }
@@ -114,7 +114,7 @@ function Stage() {
             el(
               'p',
               null,
-              dest === 'venue' && answer
+              dest === 'sales' && answer
                 ? answer + ' selected. The choice is resolved.'
                 : finished.includes(dest)
                   ? 'Finished. You can return to the next conversation.'
@@ -125,14 +125,14 @@ function Stage() {
               el(
                 'div',
                 { className: 'choices' },
-                ['River Room', 'Loft'].map((label) =>
+                ['January', 'April'].map((label) =>
                   el('button', { key: label, onClick: () => act(label) }, label),
                 ),
               ),
             running &&
               running !== 'waiting' &&
               el('button', { onClick: () => act('') }, 'Finish example'),
-            !running && dest === 'speaker' && el('div', { className: 'fine' }, sample.speaker[1]),
+            !running && dest === 'payroll' && el('div', { className: 'fine' }, sample.payroll[1]),
           ),
       el(
         'div',
@@ -144,10 +144,10 @@ function Stage() {
           isDraft
             ? 'Type a question beneath the links, or open another chat.'
             : dest === 'index'
-              ? 'Choose Needs You, then open “Choose the venue.”'
-              : dest === 'venue' && !answer
-                ? 'Pick either room. Watch the Needs You count change.'
-                : 'Choose All, expand Field Summit, then use Continue… to combine two chats.',
+              ? 'Choose Needs You, then open “Sales hiring plan.”'
+              : dest === 'sales' && !answer
+                ? 'Pick a start date. Watch the Needs You count change.'
+                : 'Choose All, expand Annual budget, then use Continue… to combine two chats.',
         ),
       ),
     ),

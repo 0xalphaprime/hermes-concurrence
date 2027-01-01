@@ -86,7 +86,7 @@ for (const key of [labs, plen]) {
       a.projects.splice(0)
       switchTo(key, true)
       await waitFor(() => assert(m.find('New project')))
-      assert(!m.txt().includes('Field Summit'))
+      assert(!m.txt().includes('Annual budget'))
       startForm(m, 'Fresh ideas')
       await waitFor(() => assert(m.find('Start chat in Fresh ideas')))
       const [, params] = log(a, 'projects.create')[0]
@@ -117,19 +117,19 @@ for (const key of [labs, plen]) {
         note = a.rows()[0].title
       await enter(key)
       assert(!m.find('New chat with context for ' + label))
-      assert(!m.txt().includes('Field Summit'))
+      assert(!m.txt().includes('Annual budget'))
       m.click('Open ' + note)
-      await waitFor(() => assert.equal(a.view.get(), 'venue'))
+      await waitFor(() => assert.equal(a.view.get(), 'sales'))
       await waitFor(() => assert(!m.find('Continue ' + label)?.disabled))
       m.click('Continue ' + label)
       fireEvent.click(m.ui.getByRole('checkbox', { name: note }))
       m.click('Continue with 1 chat')
       await waitFor(() => assert.equal(log(a, 'insert').length, 1))
-      assert.deepEqual(a.draft.match(/@session:\S+/g), ['@session:' + key + '/venue'])
+      assert.deepEqual(a.draft.match(/@session:\S+/g), ['@session:' + key + '/sales'])
       assert.equal(log(a, 'session.create')[0][1].profile, key)
       assert.equal(log(a, 'session.create')[0][1].project_id, 'p_field')
       assert.equal(log(a, 'open').at(-1)[2].route.targetProfile, key)
-      m.click('Manage Book a meeting room')
+      m.click('Manage Check the proposed rent increase')
       fireEvent.change(m.ui.getByRole('combobox', { name: 'Move to' }), { target: { value: 'p_field' } })
       m.click('Move session')
       await waitFor(() => assert(m.txt().includes('Moved to ' + label)))
@@ -141,7 +141,7 @@ for (const key of [labs, plen]) {
         null,
       )
       if (m.find('Show all 4 chats')) m.click('Show all 4 chats')
-      m.click('Manage Book a meeting room')
+      m.click('Manage Check the proposed rent increase')
       m.click('Archive session')
       m.click('Confirm archive')
       await waitFor(() => assert.equal(a.archived.length, 1))
@@ -166,14 +166,14 @@ test('one pane, identical project and session IDs: search, filters and flags bel
   assert(m.find('Flag ' + api(plen).rows()[0].title))
   assert(!m.txt().includes(note))
   await enter('default')
-  assert(!m.find('New chat with context for Field Summit'))
-  assert(m.find('Expand Field Summit') || m.find('Collapse Field Summit'))
+  assert(!m.find('New chat with context for Annual budget'))
+  assert(m.find('Expand Annual budget') || m.find('Collapse Annual budget'))
   assert(m.find('Flagged 0'))
   switchTo(labs)
   await waitFor(() => assert(m.find('Unflag ' + note)))
   assert.equal(m.ui.getByRole('searchbox').value, 'notes')
   assert.equal(m.find('Flagged 1').getAttribute('aria-pressed'), 'true')
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
 })
 
 test('stale create preflight cannot write after Studio to Research to Studio on the same connection', async (t) => {
@@ -235,7 +235,7 @@ test('unsupported agent and a misdirected route are never replaced with default'
   m.routes = () => routes().map((r) => (r.profile === labs ? { ...r, targetProfile: 'default' } : r))
   switchTo(labs)
   await waitFor(() => assert(m.find('Retry')))
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
   assert.equal(log(api(labs), 'projects.tree').length, 0)
   switchTo('unsupported-agent')
   await waitFor(() => assert.match(m.txt(), /Select a supported agent/))
@@ -323,7 +323,7 @@ test('header dropdown changes only the native agent, then Continue targets the n
     assert.equal(selector(m).value, key)
     assert.equal(m.state.focusedStoredSessionId.get(), null)
     assert.equal(log(api(key), 'session.create').length, 0)
-    assert.equal(m.txt().includes('Field Summit'), key === 'default')
+    assert.equal(m.txt().includes('Annual budget'), key === 'default')
   }
   assert.deepEqual(
     switched.map((s) => s.profile),
@@ -337,7 +337,7 @@ test('header dropdown changes only the native agent, then Continue targets the n
   m.click('Continue with 2 chats')
   await waitFor(() => assert.equal(log(a, 'insert').length, 1))
   assert.deepEqual(a.draft.match(/@session:\S+/g), [
-    '@session:studio/venue',
+    '@session:studio/sales',
     '@session:studio/costs',
   ])
   assert.equal(log(a, 'session.create')[0][1].project_id, 'p_field')

@@ -70,9 +70,9 @@ try {
       }
     }
   }
-  await page.getByRole('button',{name:'Collapse Field Summit'}).click()
-  await page.getByRole('button',{name:'Expand Field Summit'}).click()
-  await page.getByRole('button',{name:'Flag Choose the venue',exact:true}).click({timeout:2000})
+  await page.getByRole('button',{name:'Collapse Annual budget'}).click()
+  await page.getByRole('button',{name:'Expand Annual budget'}).click()
+  await page.getByRole('button',{name:'Flag Sales hiring plan',exact:true}).click({timeout:2000})
   assert.equal(await page.locator('.cc-projects .cc-flag').first().getAttribute('aria-pressed'),'true')
   await page.mouse.move(0,0)
   const color = sel => page.locator(sel).first().evaluate(n => getComputedStyle(n).color)

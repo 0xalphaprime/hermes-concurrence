@@ -30,7 +30,7 @@ test('project archive is deliberate, covers filtered siblings, hides native Home
   act(() => m.visible.set(false)); act(() => m.visible.set(true))
   await ready(m)
   assert(!m.txt().includes('Product catalog') && !m.txt().includes('Review cover options'))
-  assert(m.find('Open Book a meeting room'))
+  assert(m.find('Open Check the proposed rent increase'))
   m.click('Archived projects')
   await waitFor(() => assert(m.find('Restore Product catalog')))
   m.click('Restore Product catalog')

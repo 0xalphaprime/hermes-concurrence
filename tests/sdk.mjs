@@ -76,10 +76,10 @@ export function sample() {
     'Floor plan',
   ]
   return [
-    project('p_field', 'Field Summit', [
-      row('venue', 'Choose the venue', 'p_field', 1),
-      row('costs', 'Compare catering estimates', 'p_field', 2),
-      row('speaker', 'Speaker availability', 'p_field', 5),
+    project('p_field', 'Annual budget', [
+      row('sales', 'Sales hiring plan', 'p_field', 1),
+      row('costs', 'Software renewals', 'p_field', 2),
+      row('payroll', 'Payroll budget', 'p_field', 5),
     ]),
     project('p_studio', 'Studio launch', [
       row('proof', 'Review the launch copy', 'p_studio', 8),
@@ -95,7 +95,7 @@ export function sample() {
       row('cover', 'Review cover options', 'p_catalog', 114),
     ]),
     project('p_home', 'Home', [
-      row('solo', 'Book a meeting room', null, 134),
+      row('solo', 'Check the proposed rent increase', null, 134),
       row('solo2', 'Research travel options', '', 450),
     ]),
   ]
@@ -108,11 +108,11 @@ export function setup(owner = 'default', adapter = host, surface) {
     calls = [],
     forbidden = [],
     waits = new Map([
-      ['venue', 'waiting'],
+      ['sales', 'waiting'],
       ['costs', 'working'],
       ['images', 'starting'],
     ]),
-    unread = new Set(['speaker', 'proof'])
+    unread = new Set(['payroll', 'proof'])
   for (const p of projects) for (const r of p.rows) r.profile = owner
   const state = surface?.state || Object.fromEntries(
     Object.entries({

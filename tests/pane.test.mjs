@@ -37,18 +37,18 @@ test('local pin, hold and flag: protected fourth stays visible; reopen after hid
   m.click('Show less')
   assert(m.find('Open Floor plan'))
   m.click('Flagged 1')
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
   m.click('All 6')
-  m.click('Hold Field Summit')
+  m.click('Hold Annual budget')
   assert.equal(
     [...m.ui.container.querySelectorAll('.cc-projects article strong')].at(-1).textContent,
-    'Field Summit',
+    'Annual budget',
   )
   m.click('Needs You 1')
-  assert(m.find('Open Choose the venue'))
-  assert(!JSON.stringify([...m.storage]).includes('Field Summit'))
+  assert(m.find('Open Sales hiring plan'))
+  assert(!JSON.stringify([...m.storage]).includes('Annual budget'))
   act(() => m.visible.set(false))
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
   act(() => m.visible.set(true))
   await ready(m)
   await waitFor(() => assert(m.find('Unflag Floor plan')))
@@ -56,36 +56,36 @@ test('local pin, hold and flag: protected fourth stays visible; reopen after hid
 test('a real wait, another session working, two unread. Opening one clears only that sibling', async (t) => {
   const m = await populated(t)
   m.click('Needs You 1')
-  m.click('Open Choose the venue')
-  await waitFor(() => assert.equal(m.view.get(), 'venue'))
+  m.click('Open Sales hiring plan')
+  await waitFor(() => assert.equal(m.view.get(), 'sales'))
   act(() => {
-    m.waits.delete('venue')
+    m.waits.delete('sales')
     m.emit('request.resolved')
   })
   await waitFor(() => assert(m.find('Needs You 0')))
   m.click('Working 2')
-  assert(m.find('Open Compare catering estimates'))
+  assert(m.find('Open Software renewals'))
   m.click('Unread 2')
-  m.click('Open Speaker availability')
+  m.click('Open Payroll budget')
   await waitFor(() => assert(m.find('Unread 1')))
   assert.deepEqual([...m.unread], ['proof'])
   assert(m.find('Open Review the launch copy'))
-  assert(!m.find('Open Speaker availability'))
+  assert(!m.find('Open Payroll budget'))
 })
 test('Working frames the project and only its busy chat, or a standalone card, until work stops', async (t) => {
   const m = await populated(t)
   const card = (name) => m.find(name).closest('.cc-card')
   const row = (name) => m.find('Open ' + name).closest('.cc-row')
-  const field = () => card('Pin Field Summit')
-  const solo = () => card('Open Book a meeting room')
+  const field = () => card('Pin Annual budget')
+  const solo = () => card('Open Check the proposed rent increase')
   assert(field().matches('.working.ask'), 'the waiting sibling keeps its rose cue')
-  assert(row('Compare catering estimates').matches('.working'))
-  assert(!row('Choose the venue').matches('.working'))
-  assert(!row('Speaker availability').matches('.working'))
+  assert(row('Software renewals').matches('.working'))
+  assert(!row('Sales hiring plan').matches('.working'))
+  assert(!row('Payroll budget').matches('.working'))
   assert(!solo().matches('.working'))
   assert(field().matches('.fresh'), 'unread stays independent of work and waiting')
   assert(card('Expand Studio launch').matches('.working'), 'starting counts, even when collapsed')
-  m.click('Collapse Field Summit')
+  m.click('Collapse Annual budget')
   assert(field().matches('.working'))
   act(() => {
     m.waits.set('solo', 'working')
@@ -102,7 +102,7 @@ test('Working frames the project and only its busy chat, or a standalone card, u
   await waitFor(() => assert(m.find('Working 0')))
   assert(!m.ui.container.querySelector('.working'))
   assert(card('Expand Studio launch').matches('.fresh'), 'unread survives work ending')
-  assert.deepEqual([...m.unread], ['speaker', 'proof'])
+  assert.deepEqual([...m.unread], ['payroll', 'proof'])
   assert(!m.calls.some(([k]) => ['open', 'context', 'session.create', 'session.mutate'].includes(k)))
 })
 test('slow activity read cannot block another chat; A→B→A erases late activity', async (t) => {
@@ -116,14 +116,14 @@ test('slow activity read cannot block another chat; A→B→A erases late activi
   m.click('Open Organize product photos')
   await waitFor(() => assert.equal(m.view.get(), 'images'))
   act(() => m.change('away'))
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
   m.active = () => ({ sessions: [] })
   act(() => m.change('demo'))
   await ready(m)
   await waitFor(() => assert(m.find('Needs You 0')))
   await act(async () =>
     job.resolve({
-      sessions: [{ id: 'speaker', session_key: 'speaker', status: 'waiting', title: 'INTERNAL HIDDEN' }],
+      sessions: [{ id: 'payroll', session_key: 'payroll', status: 'waiting', title: 'INTERNAL HIDDEN' }],
     }),
   )
   assert(m.find('Needs You 0'))
@@ -159,7 +159,7 @@ test('owner mismatch, cold error, denial, empty list', async (t) => {
     m.state.focusedSessionProfile.set('outside')
   })
   assert.equal(m.calls.length, 0)
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
   m.tree = () => {
     throw Object.assign(Error('private failure'), { status: 403 })
   }
@@ -178,7 +178,7 @@ test('revoked access masks cached labels immediately, stale owner response canno
   }
   act(() => m.emit('projects.changed'))
   await waitFor(() => assert(m.find('Retry')))
-  assert(!m.txt().includes('Field Summit'))
+  assert(!m.txt().includes('Annual budget'))
   assert(!m.txt().includes('never show this'))
   assert(!m.find('All 6'))
   m.tree = old
@@ -195,12 +195,12 @@ test('same-scope interruption stays read-only then expires from the last success
     }
     act(() => m.emit('projects.changed'))
     await waitFor(() => assert.match(m.txt(), /read only/))
-    assert(m.find('Open Choose the venue').disabled)
+    assert(m.find('Open Sales hiring plan').disabled)
     Date.now = () => actual() + 16000
     await act(async () => {
       await m.client.invalidateQueries({ predicate: (q) => q.queryKey.at(-1) === 'roster' })
     })
-    await waitFor(() => assert(!m.txt().includes('Field Summit')))
+    await waitFor(() => assert(!m.txt().includes('Annual budget')))
   } finally {
     Date.now = actual
     m.tree = old
@@ -237,7 +237,7 @@ test('a failed neighboring query and a stalled one never block opening a session
       .fetchQuery({ queryKey: ['other-pane', 'error'], queryFn: () => Promise.reject(Error('offline')) })
       .catch(() => null)
   })
-  m.click('Open Choose the venue')
-  await waitFor(() => assert.equal(m.view.get(), 'venue'))
+  m.click('Open Sales hiring plan')
+  await waitFor(() => assert.equal(m.view.get(), 'sales'))
   deferredJob.resolve(null)
 })
